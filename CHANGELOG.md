@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - 3scale Batcher Policy: replace regex with string operations [PR #1583](https://github.com/3scale/APIcast/pull/1583)
 - Proxy/Upstream Connection: setup configuration in init phase - [PR #1602](https://github.com/3scale/APIcast/pull/1602)
 - Reduce memory when reloading with large configurations [PR #1608](https://github.com/3scale/APIcast/pull/1608)
+- 3scale Batcher Policy: filter by keys to avoid expensive shared dict read [PR #1618](https://github.com/3scale/APIcast/pull/1608)
 
 ### Fixed
 - Correct FAPI header to `x-fapi-interaction-id` [PR #1557](https://github.com/3scale/APIcast/pull/1557) [THREESCALE-11957](https://issues.redhat.com/browse/THREESCALE-11957)
