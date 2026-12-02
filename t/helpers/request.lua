@@ -52,6 +52,10 @@ function response:expectHTTP2()
   assert.same(self:is_http2_request(), true, "Is not http2 connection")
 end
 
+function response:expectHTTP1()
+  assert.same(self:is_http2_request(), false, "Is not http1 connection")
+end
+
 function response:expectBody(body)
   assert.same(self:body(), body, "BODY content mistmatch")
 end

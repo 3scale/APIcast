@@ -399,6 +399,15 @@ If this parameter has `1` as its value, it is possible to include an additional 
 
 Enables verification of client certificates. You can verify client certificates TLS Client Certificate Validation policy.
 
+### `APICAST_HTTP2`
+
+**Default:** true
+**Values:** boolean
+**Example:** "false"
+
+Enables HTTP/2 support on the HTTPS listener (`APICAST_HTTPS_PORT`). Set to
+`false` or `0` to disable it and fall back to HTTP/1.1.
+
 ### `all_proxy`, `ALL_PROXY`
 
 **Default:** no value
