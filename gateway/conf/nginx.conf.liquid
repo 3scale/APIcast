@@ -9,6 +9,12 @@ env OPENSSL_VERIFY;
   {% for file in "modules/otel_ngx_module.so" | filesystem %}
 load_module {{file}};
   {% endfor %}
+# NGINX replaces the environment of its worker processes, so variables that the
+# OpenTelemetry SDK reads after the workers are forked (OTEL_RESOURCE_ATTRIBUTES,
+# OTEL_EXPORTER_OTLP_HEADERS, ...) are invisible unless they are declared with
+# the `env` directive. Export every OTEL_* variable found in the environment.
+  {% for variable in env %}{% if variable.name | starts_with: 'OTEL_' %}
+env {{ variable.name }};{% endif %}{% endfor %}
 {% else %}
   {% if timer_resolution %}
     timer_resolution {{ timer_resolution }};
