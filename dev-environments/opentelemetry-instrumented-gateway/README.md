@@ -30,6 +30,9 @@ Open in local browser jaeger dashboard
 http://127.0.0.1:16686/search
 ```
 
+The gateway is started with `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=dev-environment`,
+so every trace shown in Jaeger is expected to carry a `deployment.environment` process tag.
+
 ## Testing
 
 `GET` request

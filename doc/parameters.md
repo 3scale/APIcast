@@ -586,3 +586,24 @@ name = "AlwaysOn" # Also: AlwaysOff, TraceIdRatioBased
 ratio = 0.1
 parent_based = false
 ```
+
+### `OTEL_*`
+
+**Example:** `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=staging`
+
+When `OPENTELEMETRY` is enabled, every environment variable prefixed with `OTEL_` is
+declared with the [`env` NGINX directive](https://nginx.org/en/docs/ngx_core_module.html#env)
+and is therefore available to the OpenTelemetry SDK in the NGINX worker processes. This
+covers the variables defined by the
+[OpenTelemetry specification](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/)
+that the bundled exporter understands, such as:
+
+| Variable | Description |
+| -------- | ----------- |
+| `OTEL_RESOURCE_ATTRIBUTES` | Comma separated `key=value` pairs added to the resource of every span, for example `deployment.environment=staging` |
+| `OTEL_SERVICE_NAME` | Overrides the `[service] name` of the configuration file |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Overrides the `[exporters.otlp] host`/`port` of the configuration file |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Comma separated `key=value` pairs sent as gRPC metadata to the collector, for example `Authorization=Bearer <token>` |
+
+Values set in `OTEL_RESOURCE_ATTRIBUTES` do not override `service.name`, which is always
+taken from `OTEL_SERVICE_NAME` or from the `[service]` section of `OPENTELEMETRY_CONFIG`.
