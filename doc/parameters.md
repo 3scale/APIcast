@@ -212,23 +212,39 @@ Find more information about the Response Codes feature on the [3scale support si
 
 ### `APICAST_SERVICES_FILTER_BY_URL`
 **Value:** a PCRE (Perl Compatible Regular Expression)
-**Example:** .*.example.com
+**Example:** `.*\.example\.com`
 
-Used to filter the service configured in the 3scale API Manager, the filter
-matches with the public base URL (Staging or production). Services that do not
-match the filter will be discarded. If the regular expression cannot be compiled
-no services will be loaded.
+Used to filter the services configured in the 3scale API Manager. The filter is
+matched against the **public base URL** of each service, that is, the host
+APIcast itself is called on (the _Staging_ and _Production_ **Public Base URL**
+of the service's integration settings). It is **not** matched against the
+private address of the API backend that APIcast proxies the request to.
+Services that do not match the filter will be discarded. If the regular
+expression cannot be compiled no services will be loaded.
+
+The regular expression is matched against the **host name only**, as it is
+stored in the service's `hosts` configuration: without the scheme (`http://`,
+`https://`), without the port and without any path. Because of this, a filter
+that includes the scheme, such as `https://.*\.example\.com`, never matches any
+service and leaves APIcast with an empty configuration.
+
+A service is kept as soon as **one** of its public base URLs matches, so a
+service that is exposed on both a staging and a production host only needs one
+of the two to match.
 
 Note: If a service does not match, but is included in the
 `APICAST_SERVICES_LIST`, service will not be discarded
 
 Example:
 
-Regexp Filter: http:\/\/.*.api.foo
-Service 1: backend endpoint http://www.api.foo
-Service 2: backend endpoint http://www.api.bar
-Service 3: backend endpoint http://mail.api.foo
-Service 4: backend endpoint http://mail.api.bar
+```
+Regexp Filter: ^.*\.production\.example\.com$
+
+Service 1: public base URL https://api.production.example.com   -> kept
+Service 2: public base URL https://api.staging.example.com      -> discarded
+Service 3: public base URL https://mail.production.example.com  -> kept
+Service 4: public base URL https://mail.staging.example.com     -> discarded
+```
 
 The services that will be configured in APIcast will be 1 and 3. Services 2 and
 4 will be discarded.
