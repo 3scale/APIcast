@@ -44,6 +44,7 @@ that is not https or HTTP2 enabled.
     'APICAST_SSL_CERT_FILE_CA' => "$Test::Nginx::Util::ServRoot/html/ca.crt",
     'APICAST_HTTPS_CERTIFICATE' => "$Test::Nginx::Util::ServRoot/html/server.crt",
     'APICAST_HTTPS_CERTIFICATE_KEY' => "$Test::Nginx::Util::ServRoot/html/server.key",
+    'APICAST_WORKERS' => 2,
 )
 --- backend
   location /transactions/authrep.xml {
@@ -113,6 +114,7 @@ $Test::Nginx::Util::ENDPOINT_SSL_PORT = Test::APIcast::get_random_port();
     'APICAST_SSL_CERT_FILE_CA' => "$Test::Nginx::Util::ServRoot/html/ca.crt",
     'APICAST_HTTPS_CERTIFICATE' => "$Test::Nginx::Util::ServRoot/html/server.crt",
     'APICAST_HTTPS_CERTIFICATE_KEY' => "$Test::Nginx::Util::ServRoot/html/server.key",
+    'APICAST_WORKERS' => 2,
 )
 --- backend
   location /transactions/authrep.xml {
@@ -155,7 +157,8 @@ EOF
 --- custom_config eval
 <<EOF
 server {
-  listen $Test::Nginx::Util::ENDPOINT_SSL_PORT ssl http2;
+  listen $Test::Nginx::Util::ENDPOINT_SSL_PORT ssl;
+  http2 on;
   ssl_certificate $Test::Nginx::Util::ServRoot/html/server.crt;
   ssl_certificate_key $Test::Nginx::Util::ServRoot/html/server.key;
 
@@ -198,6 +201,7 @@ $Test::Nginx::Util::ENDPOINT_SSL_PORT = Test::APIcast::get_random_port();
   'APICAST_PROXY_HTTPS_CERTIFICATE_KEY' => "$Test::Nginx::Util::ServRoot/html/client.key",
   'APICAST_PROXY_HTTPS_PASSWORD_FILE' => "$Test::Nginx::Util::ServRoot/html/passwords.file",
   'APICAST_PROXY_HTTPS_SESSION_REUSE' => 'on',
+  'APICAST_WORKERS' => 2,
 )
 --- backend
   location /transactions/authrep.xml {
@@ -240,7 +244,8 @@ EOF
 --- custom_config eval
 <<EOF
 server {
-  listen $Test::Nginx::Util::ENDPOINT_SSL_PORT ssl http2;
+  listen $Test::Nginx::Util::ENDPOINT_SSL_PORT ssl;
+  http2 on;
 
   ssl_certificate $Test::Nginx::Util::ServRoot/html/server.crt;
   ssl_certificate_key $Test::Nginx::Util::ServRoot/html/server.key;
@@ -287,6 +292,7 @@ $Test::Nginx::Util::ENDPOINT_SSL_PORT = Test::APIcast::get_random_port();
     'APICAST_SSL_CERT_FILE_CA' => "$Test::Nginx::Util::ServRoot/html/ca.crt",
     'APICAST_HTTPS_CERTIFICATE' => "$Test::Nginx::Util::ServRoot/html/server.crt",
     'APICAST_HTTPS_CERTIFICATE_KEY' => "$Test::Nginx::Util::ServRoot/html/server.key",
+    'APICAST_WORKERS' => 2,
 )
 --- backend
   location /transactions/authrep.xml {
@@ -341,7 +347,8 @@ EOF
 --- custom_config eval
 <<EOF
 server {
-  listen $Test::Nginx::Util::ENDPOINT_SSL_PORT ssl http2;
+  listen $Test::Nginx::Util::ENDPOINT_SSL_PORT ssl;
+  http2 on;
   ssl_certificate $Test::Nginx::Util::ServRoot/html/server.crt;
   ssl_certificate_key $Test::Nginx::Util::ServRoot/html/server.key;
 
@@ -371,6 +378,76 @@ content_by_lua_block {
   assert(req, "Request failed")
   req:expect200()
   req:expectHTTP2()
+}
+--- user_files fixture=CA/files.pl eval
+--- no_error_log
+[error]
+
+
+=== TEST 5: APICAST_HTTP2=false disables HTTP2 termination.
+This test disables HTTP2 termination on endpoint via APICAST_HTTP2 env var
+and proxies to an api_backend that is not https or HTTP2 enabled.
+The connection should be downgraded to http/1.1
+--- env eval
+(
+    'APICAST_HTTPS_PORT' => $ENV{APICAST_HTTPS_RANDOM_PORT},
+    'APICAST_HTTP2' => 'false',
+    'APICAST_WORKERS' => 2,
+    'APICAST_SSL_CERT_FILE_CA' => "$Test::Nginx::Util::ServRoot/html/ca.crt",
+    'APICAST_HTTPS_CERTIFICATE' => "$Test::Nginx::Util::ServRoot/html/server.crt",
+    'APICAST_HTTPS_CERTIFICATE_KEY' => "$Test::Nginx::Util::ServRoot/html/server.key",
+)
+--- backend
+  location /transactions/authrep.xml {
+    content_by_lua_block {
+      ngx.exit(200)
+    }
+  }
+--- configuration
+{
+  "services": [
+    {
+      "id": 42,
+      "backend_version": 1,
+      "backend_authentication_type": "service_token",
+      "backend_authentication_value": "token-value",
+      "proxy": {
+        "api_backend": "http://test:$TEST_NGINX_SERVER_PORT/",
+        "policy_chain": [
+          {
+            "name": "apicast.policy.apicast"
+          }
+        ],
+        "proxy_rules": [
+          {
+            "pattern": "/",
+            "http_method": "GET",
+            "metric_system_name": "hits",
+            "delta": 1
+          }
+        ]
+      }
+    }
+  ]
+}
+--- upstream
+  location / {
+    content_by_lua_block {
+      ngx.say('yay, api backend');
+    }
+  }
+--- test
+content_by_lua_block {
+  local request = require("request")
+  local resty_env = require 'resty.env'
+
+  local https_port = resty_env.get('APICAST_HTTPS_PORT')
+  local uri = "https://localhost:".. https_port .."/?user_key=foo"
+  local req = request.request(uri, "get", "./t/fixtures/CA/ca-bundle.crt")
+  assert(req, "Request failed")
+  req:expect200()
+  req:expectHTTP1()
+  req:expectBody('yay, api backend\n')
 }
 --- user_files fixture=CA/files.pl eval
 --- no_error_log
