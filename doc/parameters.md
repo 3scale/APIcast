@@ -591,19 +591,32 @@ parent_based = false
 
 **Example:** `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=staging`
 
-When `OPENTELEMETRY` is enabled, every environment variable prefixed with `OTEL_` is
-declared with the [`env` NGINX directive](https://nginx.org/en/docs/ngx_core_module.html#env)
-and is therefore available to the OpenTelemetry SDK in the NGINX worker processes. This
-covers the variables defined by the
-[OpenTelemetry specification](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/)
-that the bundled exporter understands, such as:
+When `OPENTELEMETRY` is enabled, *every* environment variable prefixed with `OTEL_` is
+declared with the [`env` NGINX directive](https://nginx.org/en/docs/ngx_core_module.html#env),
+so it survives the fork into the NGINX worker processes. APIcast does not filter the names,
+so any variable of the
+[OpenTelemetry SDK configuration](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/)
+reaches the SDK. Whether it has an effect depends on what the bundled tracing module
+implements and on `OPENTELEMETRY_CONFIG`.
+
+The variables that currently take effect are:
 
 | Variable | Description |
 | -------- | ----------- |
 | `OTEL_RESOURCE_ATTRIBUTES` | Comma separated `key=value` pairs added to the resource of every span, for example `deployment.environment=staging` |
-| `OTEL_SERVICE_NAME` | Overrides the `[service] name` of the configuration file |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Overrides the `[exporters.otlp] host`/`port` of the configuration file |
-| `OTEL_EXPORTER_OTLP_HEADERS` | Comma separated `key=value` pairs sent as gRPC metadata to the collector, for example `Authorization=Bearer <token>` |
+| `OTEL_SERVICE_NAME` | Takes precedence over the `[service] name` of the configuration file |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Takes precedence over the `[exporters.otlp] host`/`port` of the configuration file |
+| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | Comma separated `key=value` pairs sent as gRPC metadata to the collector, for example `Authorization=Bearer <token>` |
+| `OTEL_EXPORTER_OTLP_TIMEOUT`, `OTEL_EXPORTER_OTLP_TRACES_TIMEOUT` | Timeout of the export request |
 
 Values set in `OTEL_RESOURCE_ATTRIBUTES` do not override `service.name`, which is always
 taken from `OTEL_SERVICE_NAME` or from the `[service]` section of `OPENTELEMETRY_CONFIG`.
+
+The remaining SDK variables are exported as well, but the bundled module ignores them
+because it always takes those settings from `OPENTELEMETRY_CONFIG`: the exporter TLS
+settings (`OTEL_EXPORTER_OTLP_SSL_ENABLE`, `OTEL_EXPORTER_OTLP_CERTIFICATE`) and the
+signal specific endpoint (`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`) come from
+`[exporters.otlp]`, batching (`OTEL_BSP_*`) from `[processor]` and sampling
+(`OTEL_TRACES_SAMPLER*`) from `[sampler]`. APIcast only exports traces, so the
+`OTEL_EXPORTER_OTLP_METRICS_*` and `OTEL_EXPORTER_OTLP_LOGS_*` families have no effect
+either.
