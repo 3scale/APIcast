@@ -72,15 +72,17 @@ ignores = [
 [file_types.lua]
 globs = ["*.lua"]
 
+# luacheck is downloaded as a prebuilt release asset (Linux x86_64 only). Release
+# assets are not part of the git tree and can be replaced under the same tag, and
+# qlty cannot verify downloads, so the lint script below checks the SHA-256 of the
+# binary before running it.
+# Version v1.2.0 (tag commit cc089e3f65acdd1ef8716cc73a3eca24a6b845e4, asset
+# uploaded 2024-05-24). When bumping `latest_version`/`known_good_version`, update
+# LUACHECK_SHA256 below too: curl -sL <url> | sha256sum
 [[plugins.downloads.luacheck.system]]
 cpu = "x86_64"
 os = "linux"
 url = "https://github.com/lunarmodules/luacheck/releases/download/v${version}/luacheck"
-
-[[plugins.downloads.luacheck.system]]
-cpu = "x86_64"
-os = "windows"
-url = "https://github.com/lunarmodules/luacheck/releases/download/v${version}/luacheck.exe"
 
 [plugins.definitions.luacheck]
 downloads = ["luacheck"]
@@ -92,8 +94,13 @@ version_command = "luacheck --version"
 issue_url_format = "https://luacheck.readthedocs.io/en/stable/warnings.html"
 description = "A linter and a static analyzer for Lua"
 
+# SHA-256 of the v1.2.0 binary (see comment above); update together with the version.
+[[plugins.definitions.luacheck.environment]]
+name = "LUACHECK_SHA256"
+value = "d68da17fca0697d9e2fb04201f3884abd259fa558b3a449bccaed47f1390defc"
+
 [plugins.definitions.luacheck.drivers.lint]
-script = "luacheck --codes --ranges --formatter plain --no-color ${target}"
+script = "printf '%s  %s\\n' \"$LUACHECK_SHA256\" \"$(command -v luacheck)\" | sha256sum -c --quiet - >&2 || exit 2; luacheck --codes --ranges --formatter plain --no-color ${target}"
 success_codes = [0, 1]
 output = "stdout"
 output_format = "regex"
