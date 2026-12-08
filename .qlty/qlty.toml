@@ -57,6 +57,18 @@ test_patterns = [
   "**/spec_*.*",
 ]
 
+[coverage]
+# Keep only the gateway code in coverage reports: luacov also records tests,
+# test helpers, installed dependencies and example policies.
+ignores = [
+  "lua_modules/**",
+  "spec/**",
+  "t/**",
+  "bin/**",
+  "examples/**",
+  "/usr/**",
+]
+
 [file_types.lua]
 globs = ["*.lua"]
 

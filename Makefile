@@ -130,6 +130,7 @@ BUSTED_FILES ?= $(call circleci, $(BUSTED_PATTERN))
 busted: $(ROVER) lua_modules ## Test Lua.
 	$(ROVER) exec bin/busted $(BUSTED_FILES) $(BUSTED_ARGS)
 ifeq ($(CI),true)
+	@- luacov -r lcov && mv -f luacov.report.out luacov.report.lcov
 	@- luacov
 endif
 
@@ -221,6 +222,7 @@ lua_modules: $(ROVER) translate_git_protocol $(GATEWAY_CONTEXT)/Roverfile.lock
 # This variable is to skip issues with openssl 1.1.1
 # https://github.com/wahern/luaossl/issues/175
 	EXTRA_CFLAGS="-DHAVE_EVP_KDF_CTX=1" $(ROVER) install --roverfile=$(GATEWAY_CONTEXT)/Roverfile > /dev/null
+	@LUAROCKS_CONFIG=$(GATEWAY_CONTEXT)/config-5.1.lua luarocks --tree=lua_modules install luacov-reporter-lcov > /dev/null
 
 lua_modules/bin/rover:
 	@LUAROCKS_CONFIG=$(GATEWAY_CONTEXT)/config-5.1.lua luarocks install --server=http://luarocks.org/dev lua-rover --tree=lua_modules 1>&2

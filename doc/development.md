@@ -24,6 +24,10 @@ qlty smells --all
 Lua linting is covered by Qlty (`luacheck` plugin) and is configured via the
 repository's `.luacheckrc` file.
 
+Test coverage (collected with `luacov` and converted to `lcov` by
+`luacov-reporter-lcov`) is published to Qlty from CircleCI by the `busted` and
+`prove` jobs.
+
 ### Inspecting an element
 
 ```

@@ -1,4 +1,5 @@
 luacov.*.out
+luacov.*.lcov
 local/
 t/servroot*/
 doc/lua/

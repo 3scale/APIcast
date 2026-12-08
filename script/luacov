@@ -7,4 +7,6 @@ pid=$(echo "$stats" | awk -F"." '{print $4}')
 mv -v "$stats" luacov.stats.out
 luacov
 mv -v luacov.report.out "luacov.report.${pid}.out"
+luacov -r lcov
+mv -v luacov.report.out "luacov.report.${pid}.lcov"
 rm luacov.stats.out

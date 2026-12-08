@@ -13,6 +13,9 @@ lua-cache-paths: &lua-cache-paths
 
 version: 2.1
 
+orbs:
+  qlty: qltysh/qlty-orb@0.1.2
+
 commands:
   restore-lua-cache:
     steps:
@@ -201,6 +204,12 @@ jobs:
             JUNIT_OUTPUT_FILE: tmp/junit/busted/report.xml
       - report-codecov:
           suite: busted
+      - qlty/coverage_publish:
+          files: luacov.report.lcov
+          format: lcov
+          strip_prefix: /opt/app-root/apicast/
+          skip_missing_files: true
+          incomplete: true
       - store-junit-results
 
   # Generate documentation
@@ -234,6 +243,12 @@ jobs:
       - report-codecov:
           suite: prove
           flags: -f 'luacov.report.*.out'
+      - qlty/coverage_publish:
+          files: luacov.report.*.lcov
+          format: lcov
+          strip_prefix: /opt/app-root/apicast/
+          skip_missing_files: true
+          incomplete: true
       - store-junit-results
 
   # Run benchmark on master and this branch
@@ -261,6 +276,13 @@ jobs:
           path: tmp/profile
           destination: profile
 
+  # Tell Qlty that all coverage uploads were sent
+  complete_coverage:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - qlty/coverage_complete
+
 build-tags: &build-tags
   filters:
     tags:
@@ -286,6 +308,11 @@ workflows:
           requires:
             - build-lua
             - build-perl
+      - complete_coverage:
+          <<: *build-tags
+          requires:
+            - busted
+            - prove
       - docs:
           <<: *build-tags
           requires:

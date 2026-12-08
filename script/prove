@@ -9,7 +9,7 @@ generate_coverage() {
 trap generate_coverage EXIT
 
 # shellcheck disable=SC2086
-rm -f $coverage luacov.report.*.out
+rm -f $coverage luacov.report.*.out luacov.report.*.lcov
 
 if [ -n "${JUNIT_OUTPUT_FILE:-}" ]; then
   mkdir -p "$(dirname "$JUNIT_OUTPUT_FILE")"
