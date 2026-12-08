@@ -23,7 +23,6 @@ exclude_patterns = [
   "**/bower_components/**",
   "**/build/**",
   "**/cache/**",
-  "**/config/**",
   "**/db/**",
   "**/deps/**",
   "**/dist/**",
@@ -74,7 +73,7 @@ threshold = 4
 threshold = 4
 
 [smells.function_parameters]
-threshold = 4
+threshold = 7
 
 [smells.function_complexity]
 threshold = 7

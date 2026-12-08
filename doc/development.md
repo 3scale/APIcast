@@ -1,5 +1,29 @@
 ## APIcast Development
 
+### Code quality checks with Qlty
+
+The project uses [Qlty](https://docs.qlty.sh/cli/quickstart) for checking code
+quality (e.g. linting, code smells, style, complexity etc.).
+The new PRs will be automatically checked by
+[Qlty](https://qlty.sh/gh/3scale/projects/APIcast), but you can also run the
+checks locally on your branch using:
+
+```shell
+qlty check
+qlty smells
+```
+
+These commands will fetch issues in the changed files. To run the complete check
+on all files, execute:
+
+```shell
+qlty check --all
+qlty smells --all
+```
+
+Note that `luacheck` is not covered by Qlty (no Lua plugin available) and is
+configured via the repository's `.luacheckrc` file.
+
 ### Inspecting an element
 
 ```
