@@ -21,8 +21,8 @@ qlty check --all
 qlty smells --all
 ```
 
-Note that `luacheck` is not covered by Qlty (no Lua plugin available) and is
-configured via the repository's `.luacheckrc` file.
+Lua linting is covered by Qlty (`luacheck` plugin) and is configured via the
+repository's `.luacheckrc` file.
 
 ### Inspecting an element
 

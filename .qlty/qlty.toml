@@ -57,6 +57,40 @@ test_patterns = [
   "**/spec_*.*",
 ]
 
+[file_types.lua]
+globs = ["*.lua"]
+
+[[plugins.downloads.luacheck.system]]
+cpu = "x86_64"
+os = "linux"
+url = "https://github.com/lunarmodules/luacheck/releases/download/v${version}/luacheck"
+
+[[plugins.downloads.luacheck.system]]
+cpu = "x86_64"
+os = "windows"
+url = "https://github.com/lunarmodules/luacheck/releases/download/v${version}/luacheck.exe"
+
+[plugins.definitions.luacheck]
+downloads = ["luacheck"]
+file_types = ["lua"]
+config_files = [".luacheckrc"]
+latest_version = "1.2.0"
+known_good_version = "1.2.0"
+version_command = "luacheck --version"
+issue_url_format = "https://luacheck.readthedocs.io/en/stable/warnings.html"
+description = "A linter and a static analyzer for Lua"
+
+[plugins.definitions.luacheck.drivers.lint]
+script = "luacheck --codes --ranges --formatter plain --no-color ${target}"
+success_codes = [0, 1]
+output = "stdout"
+output_format = "regex"
+output_regex = "((?P<path>[^:\\n]+):(?P<line>\\d+):(?P<col>\\d+)(?:-(?P<end_col>\\d+))?: \\((?P<code>\\S+)\\) (?P<message>.+))\n"
+cache_results = true
+batch = true
+suggested = "config"
+output_missing = "parse"
+
 [smells]
 mode = "comment"
 
@@ -103,3 +137,6 @@ name = "yamllint"
 
 [[plugin]]
 name = "actionlint"
+
+[[plugin]]
+name = "luacheck"
