@@ -119,7 +119,7 @@ threshold = 4
 threshold = 4
 
 [smells.function_parameters]
-threshold = 7
+threshold = 4
 
 [smells.function_complexity]
 threshold = 7
