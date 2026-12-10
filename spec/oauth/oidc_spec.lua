@@ -236,7 +236,7 @@ describe('OIDC', function()
 
     it('verifies alg', function()
       local oidc = _M.new(oidc_config)
-      local access_token = jwt:sign(certs.rsa_private_key, {
+      local access_token = jwt:sign('some-hmac-secret', {
         header = { typ = 'JWT', alg = 'HS512' },
         payload = { },
       })
@@ -288,7 +288,7 @@ describe('OIDC', function()
 
     it('validation fails when jwk.alg does not match jwt.header.alg', function()
       local oidc = _M.new(oidc_config)
-      local access_token = jwt:sign(certs.rsa_private_key, {
+      local access_token = jwt:sign('some-hmac-secret', {
         header = { typ = 'JWT', alg = 'HS256', kid = 'somekid' },
         payload = {
           iss = oidc_config.issuer,
