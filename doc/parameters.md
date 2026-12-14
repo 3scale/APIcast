@@ -2,7 +2,7 @@
 
 APIcast v2 has a number of parameters configured as [environment variables](#environment-variables) that can modify the behavior of the gateway. The following reference provides descriptions of these parameters.
 
-Note that when deploying APIcast v2 with OpenShift, some of these parameters can be configured via OpenShift template parameters. The latter can be consulted directly in the [template](https://raw.githubusercontent.com/3scale/apicast/master/openshift/apicast-template.yml).
+Note that when deploying APIcast v2 with OpenShift, some of these parameters can be configured via OpenShift template parameters. The latter can be consulted directly in the [template](../openshift/apicast-template.yml).
 
 ## Environment variables
 
@@ -203,7 +203,7 @@ before the client is throttled by adding latency.
 **Default:** \<empty\> (_false_)
 
 When set to _true_, APIcast will log the response code of the response returned by the API backend in 3scale. In some plans this information can later be consulted from the 3scale admin portal.
-Find more information about the Response Codes feature on the [3scale support site](https://access.redhat.com/documentation/en-us/red_hat_3scale/2-saas/html-single/admin_portal_guide/index#response-codes-tracking).
+For details on how response codes are aggregated, see the [3scale backend documentation](https://github.com/3scale/apisonator/blob/master/docs/features.md#aggregation-of-response-codes).
 
 ### `APICAST_SERVICES_FILTER_BY_URL`
 **Value:** a PCRE (Perl Compatible Regular Expression)
