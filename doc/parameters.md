@@ -46,6 +46,11 @@ Defines how to load the configuration.
 In `boot` mode APIcast will request the configuration to the API manager when the gateway starts.
 In `lazy` mode APIcast will load the configuration on demand for each incoming request (to guarantee a complete refresh on each request `APICAST_CONFIGURATION_CACHE` should be set to `0`).
 
+Lazy configuration downloads run in worker-owned timers. If the triggering request
+disconnects, an in-progress download continues rather than abandoning its
+per-host synchronization lock. With caching enabled, a successful download can
+then be reused by subsequent requests.
+
 
 ### `APICAST_CUSTOM_CONFIG`
 
