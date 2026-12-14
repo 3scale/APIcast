@@ -64,4 +64,7 @@ filters along with `0` (zero), and apply the following configuration:
 
 ## Additional examples:
 
-[How to send different headers according to the Application Plan](https://access.redhat.com/solutions/3925031)
+[Header Modification policy configuration](../gateway/src/apicast/policy/headers/apicast-policy.json)
+
+For an application-plan-specific example, see Red Hat Customer Portal solution
+`3925031`, "How to send different headers according to the Application Plan".
