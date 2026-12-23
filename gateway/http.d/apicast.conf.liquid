@@ -72,6 +72,7 @@ server {
   {%- assign https_port = env.APICAST_HTTPS_PORT %}
   {%- assign http_proxy_protocol = env.APICAST_HTTP_PROXY_PROTOCOL %}
   {%- assign https_proxy_protocol = env.APICAST_HTTPS_PROXY_PROTOCOL %}
+  {%- assign http2 = env.APICAST_HTTP2 %}
 
   {% if http_port != https_port -%}
     listen {{ http_port }} {% if http_proxy_protocol %}proxy_protocol {% endif %};
@@ -79,7 +80,9 @@ server {
 
   {% if https_port -%}
     listen {{ https_port }} ssl {% if https_proxy_protocol %}proxy_protocol{% endif %};
+    {% if http2 != "false" and http2 != "0" -%}
     http2 on;
+    {%- endif %}
 
     ssl_protocols TLSv1.2 TLSv1.3;
   {%- assign https_certificate = env.APICAST_HTTPS_CERTIFICATE -%}
